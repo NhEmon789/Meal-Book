@@ -21,6 +21,18 @@ class MealManagerApp extends ConsumerWidget {
       supportedLocales: AppL10n.supportedLocales,
       localizationsDelegates: AppL10n.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),
+            builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          data: mq.copyWith(
+            textScaler: mq.textScaler.clamp(
+              minScaleFactor: 0.85,
+              maxScaleFactor: 1.0,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
   }
 }

@@ -1,5 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
+import 'app_palette.dart';
+
 @immutable
 class MoneyColors extends ThemeExtension<MoneyColors> {
   const MoneyColors({required this.gain, required this.owe});
@@ -23,43 +25,97 @@ class MoneyColors extends ThemeExtension<MoneyColors> {
 class AppTheme {
   AppTheme._();
 
-  static const _seed = Color(0xFF2E7D32);
   static const fontFamily = 'NotoSansBengali';
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness b) {
-    final scheme = ColorScheme.fromSeed(seedColor: _seed, brightness: b);
     final isLight = b == Brightness.light;
-    return ThemeData(
+    final scheme = ColorScheme.fromSeed(
+      seedColor: AppPalette.seed,
+      brightness: b,
+    );
+        final bg = isLight ? Colors.white : const Color(0xFF0F1115);   
+    final cardColor = isLight ? Colors.white : const Color(0xFF1A1D24);
+
+    final base= ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: fontFamily,
-      visualDensity: VisualDensity.standard,
+      fontFamilyFallback: const ['Roboto'],
+      scaffoldBackgroundColor: bg,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      appBarTheme: const AppBarTheme(centerTitle: false),
-      navigationBarTheme: const NavigationBarThemeData(height: 68),
+      appBarTheme: AppBarTheme(
+        centerTitle: false,
+        backgroundColor: bg,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        elevation: 0,
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: scheme.primaryContainer,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontSize: 12,
+            fontWeight: s.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+          ),
+        ),
+      ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: scheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: cardColor,
+        surfaceTintColor: Colors.transparent,
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size(64, 52)),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(minimumSize: const Size(64, 52)),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       extensions: [
         MoneyColors(
-          gain: isLight ? const Color(0xFF1B7F3A) : const Color(0xFF6FD98A),
-          owe: isLight ? const Color(0xFFC62828) : const Color(0xFFFF8A80),
+          gain: isLight ? const Color(0xFF12A150) : const Color(0xFF4ADE80),
+          owe: isLight ? const Color(0xFFE5484D) : const Color(0xFFFF8A8F),
         ),
       ],
     );
+        return base;
+    
   }
 }
