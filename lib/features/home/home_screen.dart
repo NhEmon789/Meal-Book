@@ -11,7 +11,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/duty_utils.dart';
 import '../../core/widgets/member_avatar.dart';
-import '../../core/widgets/month_selector.dart';
 import '../summary/summary_providers.dart';
 import 'home_header.dart';
 int _daysLeft(String monthId) {
