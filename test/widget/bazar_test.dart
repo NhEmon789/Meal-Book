@@ -7,9 +7,8 @@ import 'package:mealmanagement/data/models/bazar_entry.dart';
 
 import '../helpers/pump_app.dart';
 
-Future<List<BazarEntry>> bazarOf(DemoSession s) => s.repos.bazar
-    .watchBazar(s.messId, AppDates.monthId(DateTime.now()))
-    .first;
+Future<List<BazarEntry>> bazarOf(DemoSession s) async =>
+    s.bazarList(AppDates.monthId(DateTime.now()));
 
 void main() {
   setUpAll(() async => initializeDateFormatting());
@@ -35,7 +34,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '500');
     await tester.enterText(find.byType(TextField).last, 'ডিম');
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
 
     final all = await bazarOf(s);
     expect(all.length, 3);
@@ -50,7 +49,7 @@ void main() {
     await tapText(tester, 'বাজার যোগ করুন');
     await tester.enterText(find.byType(TextField).first, '১,২৫০.৫০');
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect((await bazarOf(s)).any((e) => e.amountPaisa == 125050), isTrue);
   });
 
@@ -59,17 +58,17 @@ void main() {
     await tapTab(tester, 'বাজার');
     await tapText(tester, 'বাজার যোগ করুন');
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(find.text('সঠিক টাকার পরিমাণ লিখুন'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '0');
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(find.text('সঠিক টাকার পরিমাণ লিখুন'), findsOneWidget);
     expect((await bazarOf(s)).length, 2);
 
     await tester.enterText(find.byType(TextField).first, '10');
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(find.text('সঠিক টাকার পরিমাণ লিখুন'), findsNothing,
         reason: 'error clears while typing');
   });
@@ -81,7 +80,7 @@ void main() {
     expect(find.text('বাজার এডিট'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '700');
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     final e = (await bazarOf(s)).firstWhere((e) => e.items == 'মাছ, সবজি');
     expect(e.amountPaisa, 70000);
   });
@@ -90,7 +89,7 @@ void main() {
     final s = await pumpApp(tester);
     await tapTab(tester, 'বাজার');
     await tester.drag(find.text('চাল, ডাল, তেল'), const Offset(-700, 0));
-    await tester.pumpAndSettle();
+    await tester.settle();
 
     expect((await bazarOf(s)).where((e) => e.deleted).length, 1);
     expect(find.text('বাজার মুছে ফেলা হয়েছে'), findsOneWidget);
@@ -98,22 +97,26 @@ void main() {
     expect(find.text('১টি এন্ট্রি'), findsOneWidget);
 
     await tester.tap(find.text('আবার ফিরান'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect((await bazarOf(s)).where((e) => e.deleted), isEmpty);
     expect(find.text('চাল, ডাল, তেল'), findsOneWidget);
+
+    // let the snackbar's 4 s timer run out before the test ends
+    await tester.pump(const Duration(seconds: 6));
+    await tester.settle();
   });
 
   testWidgets('Trash lists deleted entries and Restore brings them back', (tester) async {
     final s = await pumpApp(tester);
     final e = (await bazarOf(s)).first;
     await s.repos.bazar.softDelete(s.messId, AppDates.monthId(DateTime.now()), e.id, s.actor);
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tapTab(tester, 'বাজার');
 
     await tapTooltip(tester, 'ট্র্যাশ');
     expect(find.text('ফিরিয়ে আনুন'), findsOneWidget);
     await tester.tap(find.text('ফিরিয়ে আনুন'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect((await bazarOf(s)).where((x) => x.deleted), isEmpty);
     expect(find.text('ট্র্যাশ খালি'), findsOneWidget);
   });
@@ -136,7 +139,7 @@ void main() {
     expect(find.text('১,২০০'), findsWidgets);
 
     await tester.tap(find.text('১,২০০').last);
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(find.text('বাজার এডিট'), findsNothing);
     expect(find.text('বাজার যোগ করুন'), findsOneWidget, reason: 'add sheet title');
   });
@@ -144,12 +147,12 @@ void main() {
   testWidgets('a settled month hides the add button and blocks swipe', (tester) async {
     final s = await pumpApp(tester);
     await s.repos.month.settle(s.messId, AppDates.monthId(DateTime.now()), s.actor);
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tapTab(tester, 'বাজার');
     expect(find.text('বাজার যোগ করুন'), findsNothing);
 
     await tester.drag(find.text('চাল, ডাল, তেল'), const Offset(-700, 0));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect((await bazarOf(s)).where((e) => e.deleted), isEmpty);
     expect(find.byType(Dismissible), findsNWidgets(2)); // still there
   });

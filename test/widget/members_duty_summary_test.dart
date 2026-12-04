@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mealmanagement/core/dates/app_dates.dart';
+import 'package:mealmanagement/core/l10n/gen/app_localizations_bn.dart';
 import 'package:mealmanagement/core/utils/duty_utils.dart';
 import 'package:mealmanagement/data/memory/demo_seed.dart';
 import 'package:mealmanagement/data/models/month_doc.dart';
@@ -10,8 +11,7 @@ import '../helpers/pump_app.dart';
 
 String get thisMonth => AppDates.monthId(DateTime.now());
 
-Future<MonthDoc> currentMonth(DemoSession s) async =>
-    (await s.repos.month.watchMonth(s.messId, thisMonth).first)!;
+Future<MonthDoc> currentMonth(DemoSession s) async => s.monthDoc(thisMonth)!;
 
 Future<void> openMembers(WidgetTester tester) async {
   await openSettings(tester);
@@ -25,6 +25,8 @@ Future<void> openDuty(WidgetTester tester) async {
 
 void main() {
   setUpAll(() async => initializeDateFormatting());
+  // texts come from the same ARB the app uses, so renaming a label never breaks a test
+  final t = AppL10nBn();
 
   // ------------------------------------------------------------ members
   group('members screen', () {
@@ -38,7 +40,7 @@ void main() {
         expect(find.text(n), findsWidgets, reason: n);
       }
       expect(find.text('আপনি · সেটআপ অ্যাডমিন'), findsOneWidget);
-      final code = (await s.repos.mess.watchMess(s.messId).first)!.inviteCode;
+      final code = s.mess.inviteCode;
       expect(find.text(code), findsOneWidget);
     });
 
@@ -50,10 +52,10 @@ void main() {
 
     testWidgets('new invite code replaces the old one', (tester) async {
       final s = await pumpApp(tester);
-      final old = (await s.repos.mess.watchMess(s.messId).first)!.inviteCode;
+      final old = s.mess.inviteCode;
       await openMembers(tester);
       await tapTooltip(tester, 'নতুন কোড');
-      final now = (await s.repos.mess.watchMess(s.messId).first)!.inviteCode;
+      final now = s.mess.inviteCode;
       expect(now, isNot(old));
       expect(find.text(now), findsOneWidget);
     });
@@ -62,13 +64,13 @@ void main() {
       final s = await pumpApp(tester);
       await openMembers(tester);
       await tester.tap(find.byType(PopupMenuButton<String>).first); // Ariful
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('সদস্য সরান'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('নিশ্চিত করুন'));
-      await tester.pumpAndSettle();
+      await tester.settle();
 
-      final mess = (await s.repos.mess.watchMess(s.messId).first)!;
+      final mess = s.mess;
       expect(mess.memberUids, isNot(contains('u_ariful')));
       expect(find.text('৪ জন'), findsOneWidget);
     });
@@ -77,12 +79,12 @@ void main() {
       final s = await pumpApp(tester);
       await openMembers(tester);
       await tester.tap(find.byType(PopupMenuButton<String>).first);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('সদস্য সরান'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('বাতিল'));
-      await tester.pumpAndSettle();
-      final mess = (await s.repos.mess.watchMess(s.messId).first)!;
+      await tester.settle();
+      final mess = s.mess;
       expect(mess.memberUids.length, 5);
     });
 
@@ -90,13 +92,13 @@ void main() {
       final s = await pumpApp(tester);
       await openMembers(tester);
       await tester.tap(find.byType(PopupMenuButton<String>).first);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('অ্যাডমিন করুন'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(find.text('নিশ্চিত করুন'));
-      await tester.pumpAndSettle();
+      await tester.settle();
 
-      final mess = (await s.repos.mess.watchMess(s.messId).first)!;
+      final mess = s.mess;
       expect(mess.adminUid, 'u_ariful');
       expect(find.byType(PopupMenuButton<String>), findsNothing);
     });
@@ -107,9 +109,9 @@ void main() {
       expect(find.text('এই মাসের সদস্য'), findsOneWidget);
       final box = find.byType(CheckboxListTile).first; // Ariful
       await tester.ensureVisible(box);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await tester.tap(box);
-      await tester.pumpAndSettle();
+      await tester.settle();
       final m = await currentMonth(s);
       expect(m.participantUids.length, 4);
       expect(m.participantUids, isNot(contains('u_ariful')));
@@ -118,11 +120,11 @@ void main() {
     testWidgets('participants are locked once the month is settled', (tester) async {
       final s = await pumpApp(tester);
       await s.repos.month.settle(s.messId, thisMonth, s.actor);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await openMembers(tester);
       final box = find.byType(CheckboxListTile).first;
       await tester.ensureVisible(box);
-      await tester.pumpAndSettle();
+      await tester.settle();
       expect(tester.widget<CheckboxListTile>(box).onChanged, isNull);
     });
   });
@@ -148,7 +150,7 @@ void main() {
       expect(find.text('পাশের ব্লকের তারিখ নিজে ঠিক হয়ে যাবে, তাই ফাঁক বা ওভারল্যাপ হবে না।'),
           findsOneWidget);
       await tester.tap(find.text('বাতিল'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       final after = dutyRanges(await currentMonth(s)).map((r) => '${r.uid}${r.from}${r.to}').toList();
       expect(after, before);
     });
@@ -158,7 +160,7 @@ void main() {
       await openDuty(tester);
       await tapTooltip(tester, 'দায়িত্ব বদলান');
       await tester.tap(find.text('সেভ'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       final ranges = dutyRanges(await currentMonth(s));
       expect(ranges.fold<int>(0, (a, r) => a + r.days),
           AppDates.daysOfMonth(thisMonth).length);
@@ -169,7 +171,7 @@ void main() {
       await openDuty(tester);
       await tapText(tester, 'দায়িত্ব যোগ করুন');
       await tester.tap(find.text('সেভ'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       final m = await currentMonth(s);
       expect(dutyUidFor(m, AppDates.dayId(DateTime.now())), 'u_sifat');
       // still no gaps and no overlaps
@@ -183,14 +185,14 @@ void main() {
       await tapText(tester, 'ডিউটি আবার ভাগ করুন');
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tapAt(const Offset(5, 5)); // tap the barrier to dismiss
-      await tester.pumpAndSettle();
+      await tester.settle();
       expect(find.byType(DatePickerDialog), findsNothing);
     });
 
     testWidgets('a settled month cannot be edited', (tester) async {
       final s = await pumpApp(tester);
       await s.repos.month.settle(s.messId, thisMonth, s.actor);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await openDuty(tester);
       expect(find.byTooltip('দায়িত্ব বদলান'), findsNothing);
       expect(find.text('দায়িত্ব যোগ করুন'), findsNothing);
@@ -199,7 +201,7 @@ void main() {
     testWidgets('a non-admin only sees the duty', (tester) async {
       final s = await pumpApp(tester);
       await s.repos.mess.transferAdmin(s.messId, 'u_emon', s.actor);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await openDuty(tester);
       expect(find.text('দায়িত্বের তালিকা'), findsOneWidget);
       expect(find.byTooltip('দায়িত্ব বদলান'), findsNothing);
@@ -224,7 +226,7 @@ void main() {
       }
       expect(find.text('এইভাবেই হিসাব সমান'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('এটি টাকা পাঠানোর নির্দেশনা, পেমেন্ট নয়। বাইরে টাকা মিটিয়ে নিন।'),
+        find.text(t.paymentNote),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -241,30 +243,30 @@ void main() {
       final s = await pumpApp(tester);
       await openSummary(tester);
       await tester.scrollUntilVisible(
-        find.text('মাস সেটল করুন'),
+        find.text(t.settleMonth),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('মাস সেটল করুন'));
-      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.settleMonth));
+      await tester.settle();
       await tester.tap(find.text('নিশ্চিত করুন'));
-      await tester.pumpAndSettle();
+      await tester.settle();
       expect((await currentMonth(s)).isOpen, isFalse);
-      expect(find.text('মাস আবার খুলুন'), findsOneWidget);
+      expect(find.text(t.reopenMonth), findsOneWidget);
       expect(find.text('চূড়ান্ত'), findsWidgets, reason: 'rate becomes final');
     });
 
     testWidgets('a non-admin has no settle button', (tester) async {
       final s = await pumpApp(tester);
       await s.repos.mess.transferAdmin(s.messId, 'u_emon', s.actor);
-      await tester.pumpAndSettle();
+      await tester.settle();
       await openSummary(tester);
       await tester.scrollUntilVisible(
-        find.text('এটি টাকা পাঠানোর নির্দেশনা, পেমেন্ট নয়। বাইরে টাকা মিটিয়ে নিন।'),
+        find.text(t.paymentNote),
         300,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('মাস সেটল করুন'), findsNothing);
+      expect(find.text(t.settleMonth), findsNothing);
     });
   });
 }

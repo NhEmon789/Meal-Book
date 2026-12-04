@@ -311,9 +311,10 @@ class HomeScreen extends ConsumerWidget {
                   TextButton(
                     onPressed: () => context.push('/hisab'),
                     child: Text(t.details,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: AppPalette.seed)),
+                            color: cs.primary,
+                      )),
                   ),
                 ],
               ),

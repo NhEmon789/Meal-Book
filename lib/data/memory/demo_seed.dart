@@ -49,7 +49,7 @@ Future<DemoSession> createDemoSession() async {
   );
 
   // আজকের আগের কয়েকটি দিনে নমুনা মিল (আজ খালি রাখা হয়েছে)
-  for (var day = 1; day < now.day && day <= 5; day++) {
+for (var day = 1; day <= 5; day++) {
     final date = AppDates.dayId(DateTime(now.year, now.month, day));
     for (final a in [sifat, emon, shakil]) {
       await repos.meal.setMeal(

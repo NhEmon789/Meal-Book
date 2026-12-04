@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mealmanagement/core/dates/app_dates.dart';
 import 'package:mealmanagement/core/providers/app_providers.dart';
 import 'package:mealmanagement/core/settings/settings_provider.dart';
@@ -15,10 +16,21 @@ Future<ProviderContainer> demoContainer() async {
     overrides: [demoSessionProvider.overrideWithValue(session)],
   );
   addTearDown(c.dispose);
+  // A StreamProvider that is only read (nobody listens) can stay paused and
+  // never emit, so `await provider.future` would hang. Keep them listened to.
+  c.listen(monthsProvider, (_, _) {});
+  c.listen(selectedMonthProvider, (_, _) {});
+  c.listen(membersProvider, (_, _) {});
+  c.listen(monthMealsProvider, (_, _) {});
+  c.listen(monthBazarProvider, (_, _) {});
+  c.listen(messProvider, (_, _) {});
+  c.listen(historyProvider, (_, _) {});
   return c;
 }
 
 void main() {
+  setUpAll(() async => initializeDateFormatting());
+
   group('demo seed', () {
     test('one mess, five members, Sifat is admin', () async {
       final s = await createDemoSession();

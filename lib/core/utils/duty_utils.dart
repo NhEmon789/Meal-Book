@@ -78,7 +78,7 @@ List<DutyRange> splitDuty({
   final extra = total % uids.length;
   var cursor = startDay;
   for (var i = 0; i < uids.length; i++) {
-    final n = base + (i < extra ? 1 : 0);
+        final n = base + (i >= uids.length - extra ? 1 : 0);
     if (n == 0) continue;
     result.add(
       DutyRange(

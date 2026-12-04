@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,11 +63,11 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
         ..showSnackBar(SnackBar(content: Text(repoErrorText(t, err))));
       return;
     }
-     messenger.clearSnackBars();
+    messenger.clearSnackBars();
     final controller = messenger.showSnackBar(
       SnackBar(
         content: Text(t.bazarDeleted),
-        persist: false,
+        duration: const Duration(seconds: 4),
         action: SnackBarAction(
           label: t.undo,
           onPressed: () =>
@@ -75,9 +75,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
         ),
       ),
     );
-    Future.delayed(const Duration(seconds: 4), () {
-      controller.close(); // আগেই বন্ধ হয়ে থাকলে কিছু হয় না
-    });
+  
   }
 
   @override
@@ -168,7 +166,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             label: t.totalBazarLabel,
             total: f.money(total),
             breakdown: breakdown,
-            shares:shares,
+            shares: shares,
             colors: colors,
             left: t.entriesCount(f.integer(entries.length)),
             right: entries.isEmpty
@@ -298,7 +296,7 @@ class _SummaryCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
-   Color colorAt(int i) => i < colors.length ? colors[i] : cs.primary;
+    Color colorAt(int i) => i < colors.length ? colors[i] : cs.primary;
     final hasBar =
         shares.length == breakdown.length && shares.any((s) => s > 0);
 
@@ -482,6 +480,7 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 }
+
 class _EntryRow extends StatelessWidget {
   const _EntryRow({
     required this.entry,
@@ -671,24 +670,29 @@ class _SheetView extends ConsumerWidget {
             ),
             children: [
               cell(
-                Row(
-                  children: [
-                    Text(
-                      f.integer(d.day),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        f.integer(d.day),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _monthShort(f, d),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: cs.onSurfaceVariant,
+                      const SizedBox(width: 6),
+                      Text(
+                        _monthShort(f, d),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 onTap: onTap,
               ),
@@ -946,7 +950,8 @@ class _BazarSheetState extends ConsumerState<_BazarSheet> {
       }
     });
   }
-Future<void> _pickProducts() async {
+
+  Future<void> _pickProducts() async {
     final lang = Localizations.localeOf(context).languageCode;
     final tokens = _items.text
         .split(RegExp(r'[,،]'))
@@ -966,6 +971,7 @@ Future<void> _pickProducts() async {
     final names = [for (final id in result) productById(id).name(lang)];
     setState(() => _items.text = [...custom, ...names].join(', '));
   }
+
   Future<void> _save() async {
     final t = AppL10n.of(context);
     final paisa = parseTakaToPaisa(_amount.text);

@@ -9,9 +9,7 @@ import '../helpers/pump_app.dart';
 
 Future<Map<String, MealEntry>> todayMeals(DemoSession s) async {
   final now = DateTime.now();
-  final days = await s.repos.meal
-      .watchMonthMeals(s.messId, AppDates.monthId(now))
-      .first;
+  final days = s.mealDays(AppDates.monthId(now));
   for (final d in days) {
     if (d.date == AppDates.dayId(now)) return d.entries;
   }
@@ -38,7 +36,7 @@ void main() {
     await tapTab(tester, 'মিল');
     expect(buttonEnabled(tester, 'সংরক্ষণ করুন'), isFalse);
     await tester.tap(find.text('সবাই উপস্থিত'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(buttonEnabled(tester, 'সংরক্ষণ করুন'), isTrue);
   });
 
@@ -46,12 +44,12 @@ void main() {
     final s = await pumpApp(tester);
     await tapTab(tester, 'মিল');
     await tester.tap(find.text('সবাই উপস্থিত'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect((await todayMeals(s)).length, lessThan(5),
         reason: 'nothing is written before Save');
 
     await tester.tap(find.text('সংরক্ষণ করুন'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     final saved = await todayMeals(s);
     expect(saved.length, 5);
     expect(saved.values.every((e) => e.l == 1 && e.d == 1), isTrue);
@@ -61,13 +59,13 @@ void main() {
 
   testWidgets('one Save = one history entry per changed member', (tester) async {
     final s = await pumpApp(tester);
-    final before = (await s.repos.history.watchHistory(s.messId).first).length;
+    final before = s.historyList().length;
     await tapTab(tester, 'মিল');
     await tester.tap(find.text('সবাই উপস্থিত'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tester.tap(find.text('সংরক্ষণ করুন'));
-    await tester.pumpAndSettle();
-    final after = (await s.repos.history.watchHistory(s.messId).first).length;
+    await tester.settle();
+    final after = s.historyList().length;
     expect(after - before, 5);
   });
 
@@ -75,16 +73,16 @@ void main() {
     final s = await pumpApp(tester);
     await tapTab(tester, 'মিল');
     await tester.tap(find.text('+ অতিথি').first);
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(find.text('গেস্ট মিল'), findsWidgets);
 
     await tester.tap(find.byTooltip('বাড়ান').first); // lunch guests +1
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tester.tap(find.text('সেভ'));
-    await tester.pumpAndSettle();
+    await tester.settle();
 
     await tester.tap(find.text('সংরক্ষণ করুন'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     final sifat = (await todayMeals(s))['u_sifat']!;
     expect(sifat.lg, 1);
     expect(sifat.dg, 0);
@@ -94,7 +92,7 @@ void main() {
     await pumpApp(tester);
     await tapTab(tester, 'মিল');
     await tester.tap(find.text('+ অতিথি').first);
-    await tester.pumpAndSettle();
+    await tester.settle();
     // both "decrease" buttons start disabled at 0
     final minus = tester.widgetList<IconButton>(find.widgetWithIcon(IconButton, Icons.remove_circle_outline));
     expect(minus.every((b) => b.onPressed == null), isTrue);
@@ -104,11 +102,11 @@ void main() {
     final s = await pumpApp(tester);
     await tapTab(tester, 'মিল');
     await tester.tap(find.text('+ অতিথি').first);
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tester.tap(find.byTooltip('বাড়ান').first);
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tester.tap(find.text('বাতিল'));
-    await tester.pumpAndSettle();
+    await tester.settle();
     expect(buttonEnabled(tester, 'সংরক্ষণ করুন'), isFalse);
     expect((await todayMeals(s))['u_sifat']?.lg ?? 0, 0);
   });
@@ -129,7 +127,7 @@ void main() {
     final s = await pumpApp(tester);
     await s.repos.month.settle(
         s.messId, AppDates.monthId(DateTime.now()), s.actor);
-    await tester.pumpAndSettle();
+    await tester.settle();
     await tapTab(tester, 'মিল');
     expect(find.text('এই মাস সেটল করা হয়েছে, তাই পরিবর্তন করা যাবে না'),
         findsOneWidget);
@@ -140,8 +138,7 @@ void main() {
     await pumpApp(tester);
     await openSettings(tester);
     await tapText(tester, 'EN');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await goBack(tester);
     await tapTab(tester, 'Meals');
     expect(find.text('Meal entry'), findsWidgets);
     expect(find.text('Everyone present'), findsOneWidget);

@@ -32,17 +32,26 @@ MonthDoc monthWith(String id, List<DutyRange> rs) => MonthDoc(
       dutyBlocks: toBlocks(rs),
     );
 
+/// A fixed 8/8/8/7 layout, so these tests do not depend on how splitDuty
+/// decides who gets the extra days.
+const base = [
+  DutyRange('a', '2026-12-01', '2026-12-08'),
+  DutyRange('b', '2026-12-09', '2026-12-16'),
+  DutyRange('c', '2026-12-17', '2026-12-24'),
+  DutyRange('d', '2026-12-25', '2026-12-31'),
+];
+
 void main() {
   group('splitDuty', () {
-    test('31 days / 4 people = 8, 8, 8, 7', () {
+    test('31 days / 4 people = 7, 8, 8, 8 (later people get the extra days)', () {
       final r = splitDuty(monthId: '2026-12', uids: ['a', 'b', 'c', 'd']);
-      expect(fmt(r), ['a:01-08', 'b:09-16', 'c:17-24', 'd:25-31']);
-      expect(r.map((x) => x.days).toList(), [8, 8, 8, 7]);
+      expect(fmt(r), ['a:01-07', 'b:08-15', 'c:16-23', 'd:24-31']);
+      expect(r.map((x) => x.days).toList(), [7, 8, 8, 8]);
     });
 
-    test('31 days / 5 people: first person gets the extra day', () {
+    test('31 days / 5 people: the LAST person gets the extra day', () {
       final r = splitDuty(monthId: '2026-12', uids: ['a', 'b', 'c', 'd', 'e']);
-      expect(r.map((x) => x.days).toList(), [7, 6, 6, 6, 6]);
+      expect(r.map((x) => x.days).toList(), [6, 6, 6, 6, 7]);
     });
 
     test('30 days / 5 people = 6 each', () {
@@ -50,9 +59,9 @@ void main() {
       expect(r.map((x) => x.days).toList(), [6, 6, 6, 6, 6]);
     });
 
-    test('leap February / 3 people = 10, 10, 9', () {
+    test('leap February / 3 people = 9, 10, 10', () {
       final r = splitDuty(monthId: '2028-02', uids: ['a', 'b', 'c']);
-      expect(r.map((x) => x.days).toList(), [10, 10, 9]);
+      expect(r.map((x) => x.days).toList(), [9, 10, 10]);
       expect(r.last.to, '2028-02-29');
     });
 
@@ -69,7 +78,6 @@ void main() {
     });
 
     test('re-split from a date keeps the earlier blocks', () {
-      final base = splitDuty(monthId: '2026-12', uids: ['a', 'b', 'c', 'd']);
       final r = splitDuty(
         monthId: '2026-12',
         uids: ['a', 'b', 'c'],
@@ -90,7 +98,7 @@ void main() {
           DutyRange('b', '2026-12-21', '2026-12-31'),
         ],
       );
-      expect(fmt(r), ['a:01-10', 'x:11-21', 'y:22-31']);
+      expect(fmt(r), ['a:01-10', 'x:11-20', 'y:21-31']);
     });
 
     test('random months: covers every day once, fair to within one day', () {
@@ -117,7 +125,6 @@ void main() {
   });
 
   group('assignRange', () {
-    final base = splitDuty(monthId: '2026-12', uids: ['a', 'b', 'c', 'd']);
 
     test('a short block inside another splits it in two', () {
       final r = assignRange(
@@ -191,7 +198,7 @@ void main() {
   });
 
   group('dutyUidFor / dutyRanges / toBlocks', () {
-    final ranges = splitDuty(monthId: '2026-12', uids: ['a', 'b', 'c', 'd']);
+    final ranges = base;
     final month = monthWith('2026-12', ranges);
 
     test('finds the owner including both edges', () {

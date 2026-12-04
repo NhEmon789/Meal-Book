@@ -385,9 +385,9 @@ class SummaryScreen extends ConsumerWidget {
                     color: cs.surface,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.account_balance_wallet_outlined,
-                    color: AppPalette.seed,
+                    color: cs.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -398,10 +398,10 @@ class SummaryScreen extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   '৳${f.number(summary.rateTaka)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 38,
                     fontWeight: FontWeight.w800,
-                    color: AppPalette.seed,
+                    color: cs.primary,
                   ),
                 ),
                 const SizedBox(height: 4),

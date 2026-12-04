@@ -65,7 +65,9 @@ void main() {
     });
 
     test('Bangla labels use the chosen digits', () {
-      expect(bn.dayLabel(d), contains('নভেম্বর'));
+      // the day label uses the short month name (নভে), the month label the full one
+      expect(bn.dayLabel(d), contains('নভে'));
+      expect(bn.monthYear(d), contains('নভেম্বর'));
       expect(bn.dayLabel(d), startsWith('৭'));
       expect(bnWest.dayLabel(d), startsWith('7'));
       expect(RegExp(r'[০-৯]').hasMatch(bnWest.monthYear(d)), isFalse);

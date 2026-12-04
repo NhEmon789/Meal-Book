@@ -67,8 +67,7 @@ void main() {
     expect(find.text('মাসের হিসাব'), findsOneWidget);
     expect(find.text('প্রতি মিলের খরচ'), findsOneWidget);
     expect(find.text('এইভাবেই হিসাব সমান'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await goBack(tester);
     expect(find.text('কার কত পাওনা'), findsOneWidget);
   });
 

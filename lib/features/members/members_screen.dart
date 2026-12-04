@@ -233,11 +233,11 @@ class MembersScreen extends ConsumerWidget {
                         const SizedBox(height: 4),
                         SelectableText(
                           mess.inviteCode,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 3,
-                            color: AppPalette.seed,
+                            color: cs.primary,
                           ),
                         ),
                       ],
